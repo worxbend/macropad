@@ -124,7 +124,7 @@ longer. The steps and the notes to paste into the order are in [ordering.md](ord
 ## Board order settings
 
 4 layers, 1.6 mm, green solder mask (black risks losing the 0.20 mm mask dams at the QFN-60 and the
-USB-C), ENIG. 5 boards, 2 assembled, both sides. Minimum track and gap on the board: 0.15 mm.
+USB-C), ENIG. 5 boards, 2 assembled: SMT on the bottom side, plus 3 through-hole parts on the top. Minimum track and gap on the board: 0.15 mm.
 Smallest drill: 0.3 mm. The full walk-through is in [ordering.md](ordering.md).
 
 ## Buy for the prototype

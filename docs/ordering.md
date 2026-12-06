@@ -15,6 +15,40 @@ spares, and a board to measure on.
 Read [Before you order](../README.md#before-you-order) first. Parts and stock: [parts.md](parts.md).
 The whole prototype plan: [prototype.md](prototype.md).
 
+## Ready to order?
+
+Checked on 2026-12-07:
+
+1. The files: `make pcb-check` reports 0 violations, 0 unconnected items and 0 schematic parity
+   issues; `make pcb-fab` reports that the Gerbers, the drill file, both BOMs and both placement files
+   agree; `make pcb-test` passes.
+2. Every BOM line names a manufacturer, a manufacturer part number and an LCSC number. PCBWay buys
+   from distributors, so no line depends on one parts library.
+3. **Not checked: live stock.** The distributor sites did not give stock figures to an automated
+   check. The last stock read is in [parts.md](parts.md) (JLCPCB search, 2026-11-14); then only L1
+   was short. PCBWay's parts quote is the stock check: read it line by line before you pay.
+4. Every part is bought by PCBWay except the nice!view, which you solder onto J2 (5 joints).
+
+### Substitutions
+
+What PCBWay may replace if a part is short. Note 8 in step 5 says the same to them.
+
+| Part | Rule | Why |
+|---|---|---|
+| U1, L1, Y1 | Exact | U1 is the chip. L1 and Y1 are Raspberry Pi's reference parts for the 1.1 V regulator and the clock |
+| U2, U3, U4, J1 | Exact | Pinout and footprint. A SOT-23 lookalike can have another pin order |
+| LED1 to LED8 | Exact | Side-emitting SK6812 SIDE-A; the firmware drives its protocol and the case its light bars |
+| ENC1, ENC2 | Exact | The firmware counts this detent pattern, and the case fits this shaft height |
+| SW13, SW14 | Exact | The footprint is drawn for this button |
+| SW1 to SW12 | HanElectricity CPG151101S11-2 or Kailh CPG151101S11 | Same dimensions ([parts.md](parts.md#substitutions-i-made-and-what-to-check), note 3) |
+| J2 | Any straight 1 x 5, 2.54 mm male header, 2.5 mm body, 3 mm tail, 6 mm mating pin | The display height depends only on these three sizes |
+| F1 | Any 1206 resettable fuse, 0.5 A hold | |
+| Resistors, capacitors | Generic, same value, size, tolerance, voltage rating, dielectric | |
+
+No part of the board had to change for turnkey assembly: no line is known to be unavailable. If the
+quote says one is, the table above says what may replace it; a part marked exact that is gone needs
+a board change, not a substitute.
+
 ## What PCBWay fits, what you fit
 
 | Face | Parts | How |
@@ -68,10 +102,10 @@ cart. Log in first, so the quote is saved.
 |---|---|---|
 | Service type | **Turnkey** | PCBWay buys every part |
 | Board type | **Single pieces** | One design, 84 x 82.5 mm. PCBWay may still add rails: see note 2 in step 5 |
-| Assembly side(s) | **Both sides** | Surface-mount parts on the bottom, through-hole parts on the top. Note 1 in step 5 says that only the bottom needs a stencil |
+| Assembly side(s) | **Bottom side** | Every surface-mount part is on the bottom: one stencil, one reflow. The three top parts are through-hole; they are counted in Number of Through-Hole Parts, not here. "Both sides" may get a quote for a second SMT side the board does not have |
 | Quantity | **2** | Boards to assemble |
 | Contains sensitive components/parts | **Yes** | Guess: the QFN-60 and the LEDs are moisture-sensitive. Their MSL ratings are not checked here; answering Yes only makes PCBWay handle them with care |
-| Do you accept alternatives/substitutes made in China? | **No** | U1, L1 and Y1 must be the exact parts. Passives may still be generic: note 8 in step 5 says so |
+| Do you accept alternatives/substitutes made in China? | **Yes** | So PCBWay can fill the generic lines without waiting. Note 8 in step 5 limits it: the parts in [Substitutions](#substitutions) marked "exact" stay exact |
 | Function test | No | There is no test procedure for them; you run the hardware test yourself ([flashing.md](flashing.md)) |
 | Firmware loading | No | You copy `macropad.uf2` over USB in a minute |
 | Number of Unique Parts | **27** | The BOM lines |
@@ -126,7 +160,8 @@ If the upload page fails, PCBWay takes the files by e-mail to their service addr
 ## 5. Notes to paste into the order
 
 ```
-Turnkey assembly of both sides on 2 of the 5 boards.
+Turnkey assembly on 2 of the 5 boards: SMT on the bottom side only, plus
+3 through-hole parts on the top side.
 
 1. Bottom side: all 75 surface-mount parts, one stencil, reflow. Top side: three
    through-hole parts only, ENC1, ENC2 (Alps EC11E18244AU) and J2 (1x5 male header).
@@ -149,9 +184,15 @@ Turnkey assembly of both sides on 2 of the 5 boards.
 7. L1 (inductor): the part's dot goes on the +1V1 pad, the pad with the silkscreen
    dot. Y1 (crystal): pin 1 on XIN, pad 1, the marked corner. LED1 to LED8: the
    light-emitting side faces out of the board edge.
-8. No substitutes for U1 (RP2354A), L1 (Abracon AOTA-B201610S3R3-101-T) or
-   Y1 (Abracon ABM8-272-T3). Passives may be generic parts of the same value,
-   size, voltage rating and dielectric.
+8. Exact parts, no substitutes: U1 (RP2354A), L1 (Abracon
+   AOTA-B201610S3R3-101-T), Y1 (Abracon ABM8-272-T3), U2, U3, U4, J1,
+   LED1 to LED8, ENC1, ENC2, SW13, SW14.
+   Allowed alternatives: SW1 to SW12 may be Kailh CPG151101S11. J2 may be any
+   straight 1x5 2.54 mm male header with a 2.5 mm plastic body, 3 mm tail and
+   6 mm mating pin (a 40-pin strip cut to 5 pins is fine). F1 may be any 1206
+   resettable fuse with 0.5 A hold current. Resistors and capacitors may be
+   generic parts of the same value, size, tolerance, voltage rating and
+   dielectric. Please list every substitution in the quote.
 9. C13 is not fitted (do not populate). It is not in the BOM or the centroid file.
 10. The rotations in the centroid file are KiCad's angles, also for the bottom
     side. Please send placement photos or a preview before reflow, so we can check
@@ -200,7 +241,7 @@ Write down every rotation the assembler had to fix and open an issue: the lastin
 ## 7. Before you pay
 
 1. The layer count, the size, the mask colour and the quantities (5 boards, 2 assembled) are right.
-2. Assembly is both sides, with one stencil (bottom), and 3 through-hole parts on the top.
+2. Assembly side is **Bottom side**, with one stencil, and 3 through-hole parts entered.
 3. All 27 BOM lines are quoted with the right part, and no substitute for U1, L1 or Y1.
 4. The notes from step 5 are in the order.
 5. You accept that this is an untested design.
@@ -253,8 +294,8 @@ placement file. Nobody has tried this order either.
    its number where it likes.
 2. **Board.** As in step 3: 4 layers, 1.6 mm, green, ENIG, 5 boards. Order number mark "Specify a
    location" only if you changed the marker.
-3. **Assembly.** Both sides, 2 boards: surface-mount parts on the bottom, the encoders and J2 as
-   through-hole parts on the top. Let JLCPCB add tooling holes; the board has three fiducials on the
+3. **Assembly.** Bottom side, 2 boards: the surface-mount parts on the bottom, and the encoders and
+   J2 as through-hole parts on the top. Let JLCPCB add tooling holes; the board has three fiducials on the
    bottom face. Pick the assembly type that accepts all parts. Guess: the QFN-60, the USB-C receptacle,
    the hot-swap sockets and the through-hole parts need the standard type, not the economic one.
 4. **Parts.** Upload the BOM and the placement list. Every one of the 27 lines must be matched and in
