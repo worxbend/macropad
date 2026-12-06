@@ -38,8 +38,9 @@ LCSC = {
     "SK6812SIDE-A": "C5378721",
     "MX hot-swap": "C49352235",
     "EC11E18244AU": "C202365",
-    # A 40-pin strip; break off five. The nice!view is soldered straight onto it (docs/parts.md).
-    "1x5 header": "C2337",
+    # Straight 1x5 male header, 2.5 mm body, 6 mm mating pin, 3 mm tail: the same stack as the C2337 strip it
+    # replaces, so the nice!view glass stays 4.4 mm up (docs/parts.md). LCSC part page C2932699, checked 2026-12-06.
+    "1x5 header": "C2932699",
     "100nF": "C1525",
     "1uF": "C52923",
     "4.7uF": "C23733",
@@ -71,7 +72,7 @@ MPN = {
     "SK6812SIDE-A": ("OPSCO Optoelectronics", "SK6812SIDE-A"),
     "MX hot-swap": ("HanElectricity", "CPG151101S11-2"),
     "EC11E18244AU": ("Alps Alpine", "EC11E18244AU"),
-    "1x5 header": ("BOOMELE", "2.54-1*40P"),
+    "1x5 header": ("kinghelm", "KH-2.54PH180-1X5P-L11.5"),
     "100nF": ("Samsung Electro-Mechanics", "CL05B104KO5NNNC"),
     "1uF": ("Samsung Electro-Mechanics", "CL05A105KA5NQNC"),
     "4.7uF": ("Samsung Electro-Mechanics", "CL05A475MP5NRNC"),
@@ -118,7 +119,6 @@ DERIVED_FOOTPRINTS = {
     FOOTPRINT["QFN60"]: "Package_DFN_QFN:QFN-60-1EP_7x7mm_P0.4mm_EP3.4x3.4mm",
 }
 
-HAND_SOLDERED = {"EC11", "SOCKET5"}
 NOT_A_PART = {"TESTPAD", "HOLE_M2", "HOLE_M2_GND", "FIDUCIAL"}
 
 
@@ -148,10 +148,10 @@ class Part:
         return ("", "") if self.footprint_key in NOT_A_PART else MPN.get(self.value, ("", ""))
 
     @property
-    def machine_assembled(self) -> bool:
-        """Placed by the assembly house. Hand-soldered parts, footprints that are not parts, and do-not-populate
-        parts are not."""
-        return self.footprint_key not in HAND_SOLDERED | NOT_A_PART and not self.dnp
+    def house_assembled(self) -> bool:
+        """Fitted by the assembly house, surface-mount and through-hole alike. Footprints that are not parts and
+        do-not-populate parts are not. The nice!view is no part of the board: the builder solders it onto J2."""
+        return self.footprint_key not in NOT_A_PART and not self.dnp
 
 
 # --- MCU geometry -----------------------------------------------------------------------------

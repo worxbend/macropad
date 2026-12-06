@@ -14,7 +14,7 @@ Parts: see [parts.md](parts.md).
 
 | Tool | For |
 |---|---|
-| Soldering iron and solder | 2 encoders, the display's header (both ends) |
+| Soldering iron and solder | The nice!view's five pins on J2 |
 | Multimeter | Resistance and voltage checks |
 | Bench supply with a current limit | First power-on at 5 V |
 | USB-C plug breakout (VBUS and GND to terminals) | Feeding the bench supply into the USB-C port |
@@ -26,9 +26,9 @@ Parts: see [parts.md](parts.md).
 
 ## What is already on the board
 
-The board house places all 75 parts on the bottom face. C13's footprint stays empty on purpose: it is
-not fitted. You solder three parts on the top face. The top silkscreen says so:
-`hand-solder on this side: ENC1, ENC2, J2`.
+The board house fits 78 parts: 75 surface-mount parts on the bottom face, and the two encoders and
+the display header J2 on the top face. C13's footprint stays empty on purpose: it is not fitted. You
+solder one thing, the nice!view onto J2. The top silkscreen says so: `hand-solder: nice!view on J2`.
 
 <img src="images/pcb/assembled-top.png" alt="Populated board, top face" width="48%"> <img src="images/pcb/assembled-bottom.png" alt="Populated board, bottom face" width="48%">
 
@@ -46,7 +46,7 @@ Each step needs the one before it to pass. Stop at the first failure and look at
 5. Plug into a computer: the RP2350 boot drive.
 6. Flash.
 7. Hardware test mode: key sockets and LEDs.
-8. Solder the encoders, then test them in hardware test mode.
+8. Test the encoders.
 9. Solder the display.
 10. The case.
 
@@ -58,6 +58,8 @@ Each step needs the one before it to pass. Stop at the first failure and look at
 2. Check the polarity marks: L1's dot on the pad with the silkscreen dot, Y1's pin 1 on XIN, each
    LED's light side facing out of the edge.
 3. Look along the QFN-60's pins with a loupe for solder bridges.
+4. Look at the top face: both encoders flat on the board and square, J2's plastic body flat with its
+   long pins up. A crooked encoder or header is a rework for the board house, not for the case.
 
 ## 2. Measure resistance
 
@@ -126,25 +128,23 @@ screen; until the display is fitted, use the LEDs and a multimeter.
    the key: on the MEDIA layer the back row sends previous, play, next, stop; the other eight send
    F13 to F20. With the display fitted later, the test mode shows the same in its key grid.
 
-## 8. Solder the encoders
+## 8. Test the encoders
 
-Unplug the board first.
+The board house soldered ENC1 and ENC2. Unplug the board first.
 
-1. Put ENC1 and ENC2 into the top face. Each has five pins and two mounting lugs.
-2. Press the body flat onto the board. The case assumes the body top 4.5 mm above the board and the shaft end 24.5 mm (Alps drawing).
-3. Solder one pin, check that the encoder still sits flat and square, then solder the rest and
-   both lugs.
-4. Cut any pin that stands more than 3 mm out of the bottom face. The case floor is 5 mm below.
-5. Plug in and test: turning the left knob changes the volume, pressing it changes the layer
+1. Check that each body sits flat on the board, with all five pins and both lugs soldered. The case
+   assumes the body top 4.5 mm above the board and the shaft end 24.5 mm (Alps drawing).
+2. Cut any pin or lug that stands more than 3 mm out of the bottom face. The case floor is 5 mm below.
+3. Plug in and test: turning the left knob changes the volume, pressing it changes the layer
    (the LED colour changes). Turning the right knob changes the screen brightness on hosts that
    support it; pressing it mutes.
-6. Once the display is on, check the raw contacts in hardware test mode: turn slowly, `A` changes once
+4. Once the display is on, check the raw contacts in hardware test mode: turn slowly, `A` changes once
    per click, `B` between clicks; pressing fills `SW`.
 
 A knob that works backwards is a firmware setting, not a soldering fault. See
 [flashing.md](flashing.md#troubleshooting).
 
-## 9. Solder the display header and the display
+## 9. Solder the display
 
 Unplug the board first. The display is soldered on, not plugged in: the case has room for a plain
 male header only (see [parts.md](parts.md)). The sockets that come with the nice!view are too tall;
@@ -153,9 +153,8 @@ do not use them. Desoldering five pins is the only way to take the display off a
 1. Check the pin order first. The board expects, from the back edge to the front: MOSI, SCK, 3V3,
    GND, CS. It matches the pinout on nicekeyboards.com, but stays a `MEASURE` value until a module is
    checked. Compare it with the labels on your module. A module with another order must not be fitted.
-2. Break five pins off the 2.54 mm male header strip (C2337). Push the short ends through J2 from the
-   top face, plastic body flat on the board. Solder one pin from the bottom, check that the header
-   stands square, then solder the other four.
+2. The board house fitted J2's header: plastic body flat on the top face, the short ends soldered
+   from the bottom, the long pins up. Check that it stands square before the module goes on.
 3. Lay the nice!view on the long pins, glass up, its board resting flat on the header's plastic body.
    The silkscreen under it says `glass this side up`. The module lies between the knobs and reaches
    from the header toward the right knob. Solder the five pins on top of the module.

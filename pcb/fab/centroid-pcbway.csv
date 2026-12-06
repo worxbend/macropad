@@ -31,8 +31,11 @@ C6,C_0402_1005Metric,37.800mm,59.550mm,Bottom,270,100nF
 C7,C_0402_1005Metric,36.550mm,64.800mm,Bottom,180,100nF
 C8,C_0402_1005Metric,36.550mm,65.800mm,Bottom,180,100nF
 C9,C_0402_1005Metric,36.550mm,67.800mm,Bottom,180,100nF
+ENC1,RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,13.425mm,71.500mm,Top,0,EC11E18244AU
+ENC2,RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,70.575mm,71.500mm,Top,0,EC11E18244AU
 F1,Fuse_1206_3216Metric,33.000mm,79.100mm,Bottom,270,nSMD050
 J1,USB_C_Receptacle_HRO_TYPE-C-31-M-12,42.000mm,79.350mm,Bottom,0,USB-C
+J2,PinSocket_1x05_P2.54mm_Vertical,25.270mm,71.500mm,Top,0,1x5 header
 L1,L_Abracon_AOTA-B201610,39.900mm,72.100mm,Bottom,180,3.3uH
 LED1,SK6812-side-a,83.200mm,52.500mm,Bottom,270,SK6812SIDE-A
 LED2,SK6812-side-a,83.200mm,39.000mm,Bottom,270,SK6812SIDE-A

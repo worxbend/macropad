@@ -1,7 +1,7 @@
 """Silkscreen: what a person needs to read off the bare board. Needs pcbnew.
 
 Top face (keys, knobs, display): key numbers with their GPIO, the display outline and its pin
-names, the encoder pin names, the board name. Bottom face (all machine-placed parts): button
+names, the encoder pin names, the board name. Bottom face (all surface-mount parts): button
 names, debug pad names, LED chain order, revision.
 """
 
@@ -145,7 +145,7 @@ def _top_title(board: pcbnew.BOARD) -> None:
     height = BOARD_SPEC["board"]["height"]
     _text(board, f"macropad rev {REVISION}", 42.0, 20.6, pcbnew.F_SilkS, 1.2)
     _text(board, "github.com/worxbend/macropad", 42.0, 22.5, pcbnew.F_SilkS)
-    _text(board, "hand-solder on this side: ENC1, ENC2, J2", 42.0, height - 1.6, pcbnew.F_SilkS)
+    _text(board, "hand-solder: nice!view on J2", 42.0, height - 1.6, pcbnew.F_SilkS)
 
 
 def _bottom(board: pcbnew.BOARD) -> None:

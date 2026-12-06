@@ -34,7 +34,7 @@ VIA_DIAMETER = 0.6
 VIA_DRILL = 0.3
 EDGE_CLEARANCE = 0.3
 SILK_EDGE_CLEARANCE = 0.2
-# Copper layer of each plane. Ground sits next to the bottom face, which carries every machine-placed part and
+# Copper layer of each plane. Ground sits next to the bottom face, which carries every surface-mount part and
 # most of the tracks; the 5 V plane with its 3.3 V and 1.1 V islands sits next to the top face.
 GROUND_LAYER = pcbnew.In2_Cu
 POWER_LAYER = pcbnew.In1_Cu
@@ -142,7 +142,7 @@ def _place(board: pcbnew.BOARD, part: Part, open_pin_nets: dict[str, str]) -> pc
     if part.ref in REFERENCE_POSITION:
         footprint.Reference().SetPosition(point(*REFERENCE_POSITION[part.ref]))
     silk.fit_footprint_silk(footprint)
-    if not part.machine_assembled:
+    if not part.house_assembled:
         footprint.SetExcludedFromPosFiles(True)
     footprint.SetDNP(part.dnp)
     _connect(board, footprint, part, open_pin_nets)
@@ -220,7 +220,7 @@ def _zone(board: pcbnew.BOARD, net_name: str, layer: int, rectangles: list[tuple
     zone.SetLayer(layer)
     zone.SetNet(_net(board, net_name))
     zone.SetAssignedPriority(priority)
-    zone.SetPadConnection(pcbnew.ZONE_CONNECTION_THT_THERMAL)  # hand-soldered pins must not sink the heat
+    zone.SetPadConnection(pcbnew.ZONE_CONNECTION_THT_THERMAL)  # through-hole pins must not sink the solder heat
     zone.SetThermalReliefGap(mm(0.25))
     zone.SetThermalReliefSpokeWidth(mm(0.4))
     zone.SetMinThickness(mm(0.2))

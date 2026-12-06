@@ -86,8 +86,8 @@ datasheets, not vendor models.
   The glass sits 2.98 mm under the lens on a plain male header (see the display stack below). A 5 N
   press in the middle bends glass 0.06 mm. Clear cast acrylic of the same size bends 1.4 mm under the
   same press; the gap takes that, but acrylic is not the part drawn.
-- **Display stack.** The nice!view is soldered straight onto a plain 2.54 mm male header (LCSC C2337,
-  BOOMELE 2.54-1*40P: 2.5 mm plastic body, 3 mm tail, 6 mm mating pin). The header's body stands on the
+- **Display stack.** The nice!view is soldered straight onto a plain 2.54 mm male header (LCSC C2932699,
+  kinghelm KH-2.54PH180-1X5P-L11.5: 2.5 mm plastic body, 3 mm tail, 6 mm mating pin). The header's body stands on the
   PCB and the module rests on it, so its board is 2.5 mm up and, with 1.0 mm of board and 0.9 mm of
   LCD from the nice!view drawing, the glass top is 4.4 mm above the PCB (`display_glass_top`,
   `MEASURE`). The case needs no change for it: the glass lies 2.98 mm under the lens and the trimmed
@@ -683,7 +683,7 @@ a part, then replace it with a note of what was measured and how.
 
 | Key | Now | Measure on | Tool | Update | Drives |
 | --- | --- | --- | --- | --- | --- |
-| `stack.display_glass_top` | 4.4 mm | nice!view soldered to the C2337 header on a bare board: PCB top face to glass top | Caliper depth rod or height gauge | `board.toml` | `display_glass_under_deck` (0.2), `lens_to_glass_under_press`, `header_pins_under_lens` |
+| `stack.display_glass_top` | 4.4 mm | nice!view soldered to the C2932699 header on a bare board: PCB top face to glass top | Caliper depth rod or height gauge | `board.toml` | `display_glass_under_deck` (0.2), `lens_to_glass_under_press`, `header_pins_under_lens` |
 | `display.header_x` | 25.27 mm (1.27 mm in) | nice!view: header pin row centre to the module's short edge | Caliper | `board.toml` | J2 position on the PCB (`make pcb-place`), `display_module_inside_opening`, clash check |
 | `display.header_pins` | MOSI, SCK, 3V3, GND, CS | nice!view: pin labels from the back edge to the front | Eyes and a continuity tester against the module's traces | `board.toml` | J2 nets in `pcb/gen/circuit.py`: ERC and schematic parity in `make pcb-place`, silkscreen |
 | `display.window_*` | 43.5, 11.0; 27 x 12 mm | nice!view: visible glass outline, relative to the module centre | Caliper | `board.toml` | Silkscreen frame, simulator (`make -C firmware check-pins`), `display_window_inside_module` |

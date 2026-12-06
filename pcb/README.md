@@ -10,7 +10,7 @@ files say and what the automatic checks confirm, nothing more.
 <img src="../docs/images/pcb/render-top.png" alt="top face, bare board" width="48%"> <img src="../docs/images/pcb/render-bottom.png" alt="bottom face, bare board" width="48%">
 
 Bare-board renders (KiCad 9). Left: top face with the keys, knobs and display header. Right: bottom
-face with every machine-placed part.
+face with every surface-mount part.
 
 <img src="../docs/images/pcb/assembled-angle.png" alt="populated board, key side" width="48%"> <img src="../docs/images/pcb/assembled-underside.png" alt="populated board, underside" width="48%">
 
@@ -94,7 +94,7 @@ nice!view pin orders are still `MEASURE` items; no library covers them.
 | F.Cu | Signals that cross the chip area, ground pour, the bare case ground ring at H1 |
 | In1.Cu | 5 V plane. Inside it a 3.3 V island under the MCU, the display header and the USB pair, with a tongue out to the left encoder's pull-ups. Inside that a 1.1 V island under the chip |
 | In2.Cu | Ground plane, unbroken except under the regulator inductor and the VREG_LX track |
-| B.Cu | All machine-placed parts, most signals (1067 of 1308 mm of track), ground pour |
+| B.Cu | All surface-mount parts, most signals (1067 of 1308 mm of track), ground pour |
 
 Drawings of each layer: [top](../docs/images/pcb/copper-top.svg),
 [ground](../docs/images/pcb/copper-ground.svg), [power](../docs/images/pcb/copper-power.svg),
@@ -190,7 +190,7 @@ again with that net moved to the front, until every net connects. The order it f
 | Every real part has a JLCPCB number, a manufacturer and a manufacturer part number | `circuit.py:check_sourcing` | yes, in `make pcb-test` |
 | KiCad DRC at every severity: no warning either (loose track end, silkscreen over a pad or the edge). One named exception: J1 differs from its library copy, because its silkscreen is cut at the board edge | `build.py:_check_no_warnings` | yes |
 | Every real part has a 3D model; no bottom-side model is taller than the gap to the case floor | `layout.py:write_models` | yes |
-| Order files: all 11 Gerbers present and newer than the board, drill file has one hole per via, both BOMs, the JLCPCB placement list and the PCBWay centroid file name the same 75 parts as `circuit.py`, every BOM line has a JLCPCB number and a manufacturer part number, PCBWay quantities match the designators, side and rotation match the board, every placement point lies inside its part's courtyard | `fab.py:check_outputs` | yes, in `make pcb-fab` |
+| Order files: all 11 Gerbers present and newer than the board, drill file has one hole per via, both BOMs, the JLCPCB placement list and the PCBWay centroid file name the same 78 parts as `circuit.py`, every BOM line has a JLCPCB number and a manufacturer part number, PCBWay quantities match the designators, PCBWay types (Surface mount, Thru-hole, Hybrid) match each part's pads, side and rotation match the board, every placement point lies inside its part's courtyard | `fab.py:check_outputs` | yes, in `make pcb-fab` |
 | Do-not-populate parts are exactly `fab.DNP_PARTS` (C13), keep footprint and pads, carry KiCad's DNP mark, and are in no BOM and no placement file | `fab.py:_check_dnp` | yes, in `make pcb-fab` |
 | Committed order files fit the committed board: `routing.txt` says `unrouted pads 0`, no Gerber older than the board (10 s slack for a fresh checkout), board SHA-256 equals `fab/board-sha256.txt` | `test_order_files.py` | yes, in `make pcb-test` and CI |
 | Schematic ERC at every severity, and schematic netlist equals `circuit.py` | `build.py:write_schematic` | yes |

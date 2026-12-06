@@ -1,6 +1,6 @@
 # Parts and sourcing
 
-Everything needed for one pad: the parts the board house places, the parts you solder, and the case
+Everything needed for one pad: the parts the board house fits, the display you solder, and the case
 hardware. How to place the order is in [ordering.md](ordering.md). What to buy for the first
 prototype, with spares, is at the end: [Buy for the prototype](#buy-for-the-prototype).
 
@@ -10,11 +10,12 @@ before ordering.
 This board has 11 extended parts, not counting the 3.3 kΩ resistor, whose library type JLCPCB's part
 page did not show. The fee and the prices are not listed here, because they change.
 
-## Machine-placed (bottom face)
+## Assembled by PCBWay
 
-75 parts in 25 BOM lines. The table matches `pcb/fab/bom-jlcpcb.csv` and `pcb/fab/bom-pcbway.csv`,
-which `make pcb-fab` checks against the circuit. One footprint more, C13, is left empty: see the
-4.7 µF row.
+78 parts in 27 BOM lines: 75 surface-mount parts on the bottom face, and the two encoders and the
+display header J2 as through-hole parts on the top face. The table matches `pcb/fab/bom-jlcpcb.csv`
+and `pcb/fab/bom-pcbway.csv`, which `make pcb-fab` checks against the circuit. One footprint more, C13,
+is left empty: see the 4.7 µF row.
 
 | Part | Value | Qty | JLCPCB # | Type | Stock | Why this one |
 |---|---|---|---|---|---|---|
@@ -42,21 +43,14 @@ which `make pcb-fab` checks against the circuit. One footprint more, C13, is lef
 | Resistor | 27 Ω 0402 | 2 | C25100 | Extended | 652 465 | USB series resistors |
 | Resistor | 33 Ω 0402 | 1 | C25105 | Basic | 3.5 M | |
 | Resistor | 330 Ω 0402 | 1 | C25104 | Basic | 1.5 M | R9, in series with the LED data at the level shifter's output |
-
-## Hand-soldered (through-hole, top face)
-
-These are not in the BOM file. The board's top silkscreen names them: `ENC1`, `ENC2`, `J2`.
-
-| Part | Ref | Qty | JLCPCB # | Note |
-|---|---|---|---|---|
-| Alps EC11E18244AU encoder | ENC1, ENC2 | 2 | C202365 | 20 mm D-shaft (its end is 24.5 mm above the PCB, Alps drawing No. 2), push switch, 36 detents and 18 pulses per turn. 2 544 in stock. The firmware counts one click per debounced edge of contact A (`KNOB_DETENTS = Detents::PerEdgeOfA` in `firmware/fw/src/board.rs`), set for this detent count. Another EC11 variant needs that setting and the part table in `tools/check_pins.py` changed. |
-| 1 x 5 male header, 2.54 mm | J2 | 1 | C2337 | BOOMELE 2.54-1*40P: break five pins off the strip. 2.5 mm plastic body, 3 mm tail, 6 mm mating pin. The nice!view is soldered straight onto it, resting on the body, so the glass is 4.4 mm above the PCB (`MEASURE`). Do not use a socket: the listed C50950 (8.5 mm) and the sockets that ship with the nice!view ("adding up to a height of 7mm") hold the glass above the underside of the top, and the case cannot close. See note 6. |
+| Encoder (top, through-hole) | Alps EC11E18244AU | 2 | C202365 | not shown | 2 544 | ENC1, ENC2. 20 mm D-shaft (its end is 24.5 mm above the PCB, Alps drawing No. 2), push switch, 36 detents and 18 pulses per turn. The firmware counts one click per debounced edge of contact A (`KNOB_DETENTS = Detents::PerEdgeOfA` in `firmware/fw/src/board.rs`), set for this detent count. Another EC11 variant needs that setting and the part table in `tools/check_pins.py` changed. |
+| Display header (top, through-hole) | kinghelm KH-2.54PH180-1X5P-L11.5, 1 x 5 male, 2.54 mm | 1 | C2932699 | not looked up | not looked up | J2. Straight, 2.5 mm plastic body, 6 mm mating pin, 3 mm tail (LCSC part page, read 2026-12-06): the same stack as the C2337 strip of earlier revisions. The nice!view is soldered straight onto it, resting on the body, so the glass is 4.4 mm above the PCB (`MEASURE`). Do not use a socket: C50950 (8.5 mm) and the sockets that ship with the nice!view ("adding up to a height of 7mm") hold the glass above the underside of the top, and the case cannot close. See note 6. |
 
 ## Plugged in, no solder
 
 | Part | Qty | Where to buy | Note |
 |---|---|---|---|
-| nice!view | 1 | Keyboard shops (Typeractive, splitkb, and others) | Sharp LS011B7DH03 on a small board, 36 x 14 mm, 5 pins. Soldered to J2, not plugged in: leave its kit sockets out. |
+| nice!view | 1 | Keyboard shops (Typeractive, splitkb, and others) | Sharp LS011B7DH03 on a small board, 36 x 14 mm, 5 pins. You solder it onto J2's long pins ([assembly.md](assembly.md#9-solder-the-display)); leave its kit sockets out. |
 | MX-style switches | 12 | Any keyboard shop | 3-pin or 5-pin. They clip into the 1.5 mm plate and plug into the sockets. The renders show dark housings in every colourway: 2.5 mm of housing shows under each keycap, and a dark one makes the keys read as standing on a shaded bed. |
 | Keycaps, 1u | 12 | Any keyboard shop | The renders show DSA. The case check assumes the skirt stays 2.0 mm above the plate when pressed (`MEASURE`), and that it is no wider than 18.3 mm with corners of 0.3 mm or more. |
 
@@ -106,7 +100,7 @@ The M7 nuts and washers that come with the encoders are not used. The PCB holds 
    27 when you order, or wait for stock. Do not accept an automatic substitute: the 1.1 V regulator
    needs this part.
 6. **Display height.** The top's deck leaves room for the nice!view only on a plain male header. Its
-   2.5 mm body (LCSC C2337 page) stands on the PCB, the module's 1.0 mm board rests on it and 0.9 mm of
+   2.5 mm body (LCSC C2932699 page) stands on the PCB, the module's 1.0 mm board rests on it and 0.9 mm of
    LCD lies on that (nice!view drawing), so the glass is 4.4 mm up and 2.98 mm under the lens. Sockets
    do not fit: C50950 is 8.5 mm tall (its drawing: 8.5 ± 0.3), and the nice!view's kit sockets add up
    to 7 mm (nicekeyboards.com), which puts the glass at about 10.4 or 8.9 mm, above the deck's 7.0 mm
@@ -119,18 +113,18 @@ The M7 nuts and washers that come with the encoders are not used. The PCB holds 
 
 ## PCBWay
 
-PCBWay is the main route for the prototype: 5 bare boards, 2 with turnkey assembly of the bottom face.
+PCBWay is the main route for the prototype: 5 boards, 2 with turnkey assembly of both faces.
 PCBWay has no fixed parts library. Their turnkey assembly buys from distributors, so every part above can
 be sourced. Send the Gerbers, `pcb/fab/centroid-pcbway.csv` and `pcb/fab/bom-pcbway.csv`, which names each
 part by manufacturer and manufacturer part number (the `MPN` table in `pcb/gen/circuit.py`); they quote
-parts per order. Ask for no substitute for U1, L1 and Y1; passives may be generic. C13 is not fitted, and
-ENC1, ENC2 and J2 are yours to solder. It usually costs more than JLCPCB for a board this small and takes
+parts per order. Ask for no substitute for U1, L1 and Y1; passives may be generic. C13 is not fitted. The
+nice!view is yours to solder. It usually costs more than JLCPCB for a board this small and takes
 longer. The steps and the notes to paste into the order are in [ordering.md](ordering.md).
 
 ## Board order settings
 
 4 layers, 1.6 mm, green solder mask (black risks losing the 0.20 mm mask dams at the QFN-60 and the
-USB-C), ENIG. 5 boards, 2 assembled, bottom side only. Minimum track and gap on the board: 0.15 mm.
+USB-C), ENIG. 5 boards, 2 assembled, both sides. Minimum track and gap on the board: 0.15 mm.
 Smallest drill: 0.3 mm. The full walk-through is in [ordering.md](ordering.md).
 
 ## Buy for the prototype
@@ -140,9 +134,9 @@ for this design yet.
 
 | Item | Qty | Why |
 |---|---|---|
-| Alps EC11E18244AU | 3 | 2 for the board, 1 to measure (shaft, flat, body) and to test the `knob_bore` coupon on |
+| Alps EC11E18244AU | 1 | To measure (shaft, flat, body) and to test the `knob_bore` coupon on. The board's two come fitted |
 | nice!view | 1, or 2 if the budget allows | The second one to measure before the PCB order, without a soldered header |
-| 2.54 mm male header strip, C2337 | 1 strip | Five pins for J2; the rest are spares |
+| 1 x 5 male header, C2932699 | 1 | To measure the display stack before the PCB order. The board's J2 comes fitted |
 | MX-style switches | 14 | 12 for the keys, 2 spares; one for the `mx_cutout` coupon |
 | Keycaps, 1u | 12 | Check skirt width and corners against the dish (see the keycap row above) |
 | M2 x 10 socket-head cap screws, ISO 4762 | 20 | 6 for the printed case, the rest for the `pilot_holes` coupon. Never M2 x 12 |

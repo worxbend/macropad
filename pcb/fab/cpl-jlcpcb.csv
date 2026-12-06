@@ -31,8 +31,11 @@ C6,37.800mm,-22.950mm,Bottom,270
 C7,36.550mm,-17.700mm,Bottom,180
 C8,36.550mm,-16.700mm,Bottom,180
 C9,36.550mm,-14.700mm,Bottom,180
+ENC1,13.425mm,-11.000mm,Top,0
+ENC2,70.575mm,-11.000mm,Top,0
 F1,33.000mm,-3.400mm,Bottom,270
 J1,42.000mm,-3.150mm,Bottom,0
+J2,25.270mm,-11.000mm,Top,0
 L1,39.900mm,-10.400mm,Bottom,180
 LED1,83.200mm,-30.000mm,Bottom,270
 LED2,83.200mm,-43.500mm,Bottom,270

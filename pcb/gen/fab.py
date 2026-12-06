@@ -20,7 +20,9 @@ FAB_DIR = Path(__file__).resolve().parents[1] / "fab"
 # The board's SHA-256 when the order files were last written. make pcb-test compares it with the board.
 BOARD_HASH_PATH = FAB_DIR / "board-sha256.txt"
 
-PCBWAY_BOM_COLUMNS = ["Item #", "Designator", "Qty", "Value", "Package", "Manufacturer", "Mfg Part #", "LCSC Part #"]
+# PCBWay's turnkey BOM asks for a type per line: Surface mount, Thru-hole or Hybrid (assembly file requirements page).
+PCBWAY_BOM_COLUMNS = ["Item #", "Designator", "Qty", "Value", "Package", "Type", "Manufacturer", "Mfg Part #",
+                      "LCSC Part #"]
 # PCBWay's assembly file page asks for designator, X, Y, rotation and side (Top or Bottom). Column names follow
 # the sample centroid file linked there, with the side spelled out.
 PCBWAY_CENTROID_COLUMNS = ["Designator", "Footprint", "Mid X", "Mid Y", "Layer", "Rotation", "Comment"]
@@ -30,12 +32,11 @@ DNP_PARTS = ("C13",)
 
 
 def _bom_lines(parts: list[circuit.Part]) -> list[tuple[circuit.Part, list[str]]]:
-    """One line per distinct machine-placed part: a sample part and every reference that uses it.
-    Hand-soldered parts are listed in docs/parts.md, not here."""
+    """One line per distinct assembled part: a sample part and every reference that uses it."""
     refs_by_part: dict[tuple[str, str, str], list[str]] = defaultdict(list)
     sample: dict[tuple[str, str, str], circuit.Part] = {}
     for part in parts:
-        if part.machine_assembled:
+        if part.house_assembled:
             key = (part.value, _package(part), part.lcsc)
             refs_by_part[key].append(part.ref)
             sample.setdefault(key, part)
@@ -54,14 +55,25 @@ def write_bom(parts: list[circuit.Part], path: Path) -> None:
             writer.writerow([part.value, ",".join(refs), _package(part), part.lcsc])
 
 
-def write_pcbway_bom(parts: list[circuit.Part], path: Path) -> None:
+def write_pcbway_bom(board: pcbnew.BOARD, parts: list[circuit.Part], path: Path) -> None:
     """The columns PCBWay's turnkey assembly asks for. The LCSC number goes along as the distributor part number."""
     with path.open("w", newline="") as bom_file:
         writer = csv.writer(bom_file)
         writer.writerow(PCBWAY_BOM_COLUMNS)
         for item, (part, refs) in enumerate(_bom_lines(parts), start=1):
             manufacturer, mpn = part.manufacturer_part
-            writer.writerow([item, ",".join(refs), len(refs), part.value, _package(part), manufacturer, mpn, part.lcsc])
+            mount_type = _mount_type(board.FindFootprintByReference(part.ref))
+            writer.writerow([item, ",".join(refs), len(refs), part.value, _package(part), mount_type, manufacturer, mpn,
+                             part.lcsc])
+
+
+def _mount_type(footprint: pcbnew.FOOTPRINT) -> str:
+    """From the pads: J1 is Hybrid, SMD signal pads plus plated shell legs; the encoders and J2 are Thru-hole."""
+    pad_kinds = {pad.GetAttribute() for pad in footprint.Pads()}
+    plated_through = pcbnew.PAD_ATTRIB_PTH in pad_kinds
+    if plated_through and pcbnew.PAD_ATTRIB_SMD in pad_kinds:
+        return "Hybrid"
+    return "Thru-hole" if plated_through else "Surface mount"
 
 
 def _body_centre(footprint: pcbnew.FOOTPRINT) -> tuple[float, float]:
@@ -84,8 +96,8 @@ def _body_centre(footprint: pcbnew.FOOTPRINT) -> tuple[float, float]:
 
 
 def _placed_footprints(board: pcbnew.BOARD, parts: list[circuit.Part]) -> list[pcbnew.FOOTPRINT]:
-    machine_assembled = {part.ref for part in parts if part.machine_assembled}
-    return sorted((fp for fp in board.GetFootprints() if fp.GetReference() in machine_assembled),
+    assembled = {part.ref for part in parts if part.house_assembled}
+    return sorted((fp for fp in board.GetFootprints() if fp.GetReference() in assembled),
                   key=lambda fp: fp.GetReference())
 
 
@@ -160,7 +172,7 @@ def check_outputs(board: pcbnew.BOARD, parts: list[circuit.Part]) -> None:
     drilled = _drill_hits_by_diameter(gerber_dir / "macropad-PTH.drl").get(via_drills.pop(), 0)
     assert drilled == via_count, f"{via_count} vias on the board, {drilled} in the drill file"
 
-    machine_assembled = {part.ref for part in parts if part.machine_assembled}
+    assembled = {part.ref for part in parts if part.house_assembled}
     bom_rows = _read_csv("bom-jlcpcb.csv")
     pcbway_rows = _read_csv("bom-pcbway.csv")
     placement_rows = _read_csv("cpl-jlcpcb.csv")
@@ -172,7 +184,7 @@ def check_outputs(board: pcbnew.BOARD, parts: list[circuit.Part]) -> None:
     listed = [ref for row in bom_rows for ref in row["Designator"].split(",")]
     pcbway_listed = [ref for row in pcbway_rows for ref in row["Designator"].split(",")]
     _check_dnp(board, parts, listed + pcbway_listed + placed + centroid)
-    assert sorted(listed) == sorted(placed) == sorted(pcbway_listed) == sorted(centroid) == sorted(machine_assembled), \
+    assert sorted(listed) == sorted(placed) == sorted(pcbway_listed) == sorted(centroid) == sorted(assembled), \
         "BOMs, placement lists and circuit.py differ"
     assert {row["Layer"] for row in placement_rows + centroid_rows} <= {"Top", "Bottom"}, "side is not Top or Bottom"
     unnumbered = [row["Comment"] for row in bom_rows if not re.fullmatch(r"C\d+", row["LCSC Part #"])]
@@ -181,6 +193,9 @@ def check_outputs(board: pcbnew.BOARD, parts: list[circuit.Part]) -> None:
     assert not no_mpn, f"no manufacturer part number for {no_mpn}"
     miscounted = [row["Value"] for row in pcbway_rows if int(row["Qty"]) != len(row["Designator"].split(","))]
     assert not miscounted, f"PCBWay quantity does not match the designators for {miscounted}"
+    mistyped = [ref for row in pcbway_rows for ref in row["Designator"].split(",")
+                if _mount_type(board.FindFootprintByReference(ref)) != row["Type"]]
+    assert not mistyped, f"PCBWay BOM type differs from the pads on the board for {mistyped}"
     height = circuit.BOARD_SPEC["board"]["height"]
     _check_placement_on_parts(board, placement_rows, lambda y: -y)
     _check_placement_on_parts(board, centroid_rows, lambda y: height - y)
@@ -228,11 +243,13 @@ def write_assembly_files(board_path: Path) -> None:
     parts = circuit.all_parts()
     board = pcbnew.LoadBoard(str(board_path))
     write_bom(parts, FAB_DIR / "bom-jlcpcb.csv")
-    write_pcbway_bom(parts, FAB_DIR / "bom-pcbway.csv")
+    write_pcbway_bom(board, parts, FAB_DIR / "bom-pcbway.csv")
     write_placement(board, parts, FAB_DIR / "cpl-jlcpcb.csv")
     write_pcbway_centroid(board, parts, FAB_DIR / "centroid-pcbway.csv")
     check_outputs(board, parts)
     BOARD_HASH_PATH.write_text(f"{board_hash(board_path)}  {board_path.name}\n")
-    assembled = sum(part.machine_assembled for part in parts)
-    print(f"assembly files: {assembled} machine-placed parts, {len(DNP_PARTS)} do-not-populate; Gerbers, drill file, "
+    placed = _placed_footprints(board, parts)
+    through_hole = sum(_mount_type(footprint) == "Thru-hole" for footprint in placed)
+    print(f"assembly files: {len(placed)} assembled parts, {through_hole} of them through-hole, "
+          f"{len(DNP_PARTS)} do-not-populate; Gerbers, drill file, "
           "both BOMs and both placement files agree")

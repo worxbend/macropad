@@ -469,7 +469,7 @@
                    alt="Render of the populated board from below at an angle: hot-swap sockets, the chip near the USB-C port, and side LEDs along both edges.">
             </picture>
           </div>
-          <figcaption>From below at an angle. Every machine-placed part is on this face.</figcaption>
+          <figcaption>From below at an angle. Every surface-mount part is on this face.</figcaption>
         </figure>
         <p class="split-text">The circuit, the placement and every track come from Python in the repository. The schematic is a real KiCad sheet written from the same circuit, and the board is checked against it. <a href="images/pcb/schematic.pdf">Read the schematic (PDF, one A3 sheet)</a>.</p>
       </div>
@@ -763,7 +763,7 @@ tap_hold("TAB/SH", Stroke::plain(key::TAB), Stroke::modifiers(modifier::SHIFT)),
             <caption>Checked on 2026-11-14</caption>
             <thead><tr><th scope="col">Part</th><th scope="col">State</th><th scope="col">Checked by</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Circuit</th><td>Done: 52 nets, 75 machine-placed parts</td><td>Netlist self-check and 37 unit tests</td></tr>
+              <tr><th scope="row">Circuit</th><td>Done: 52 nets, 78 assembled parts</td><td>Netlist self-check and 37 unit tests</td></tr>
               <tr><th scope="row">Schematic</th><td>Done: ERC 0 errors, 0 warnings</td><td>KiCad 9</td></tr>
               <tr><th scope="row">PCB</th><td>Fully routed: 827 tracks, 164 vias, DRC 0 violations</td><td>KiCad design-rule check</td></tr>
               <tr><th scope="row">Case</th><td>659 part pairs per variant, 0 clashes; 9 print coupons</td><td>The case's own checks</td></tr>

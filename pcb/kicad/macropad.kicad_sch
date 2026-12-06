@@ -557,7 +557,7 @@
 (property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Vertical" (at 20.32 256.54 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Datasheet" "" (at 20.32 256.54 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Description" "" (at 20.32 256.54 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "LCSC" "C2337" (at 20.32 256.54 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "LCSC" "C2932699" (at 20.32 256.54 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (pin "1" (uuid "3a04fdd6-71ed-5c82-b2f3-e2cacf2a578c"))
 (pin "2" (uuid "e49f635a-67d3-5576-bf68-3bb8cfdb304b"))
 (pin "3" (uuid "a9879d41-c0e8-542b-b998-d826f8f5d75b"))

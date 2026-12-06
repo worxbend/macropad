@@ -32,7 +32,7 @@ fixed after the boards arrive.
 
    | Key | Now | Measure on |
    |---|---|---|
-   | `stack.display_glass_top` | 4.4 mm | nice!view on the C2337 header on a bare board: PCB top to glass top. Needs a bare board from phase B; until then, measure header body plus module |
+   | `stack.display_glass_top` | 4.4 mm | nice!view on the C2932699 header on a bare board: PCB top to glass top. Needs a bare board from phase B; until then, measure header body plus module |
    | `display.header_x` | 25.27 mm | nice!view: header pin row centre to the module's short edge |
    | `display.header_pins` | MOSI, SCK, 3V3, GND, CS | nice!view pin labels, back edge to front |
    | `display.window_*` | 27 x 12 mm | nice!view visible glass outline |
@@ -68,7 +68,7 @@ fixed after the boards arrive.
 ## Phase B: order the PCB
 
 1. [ ] Order from PCBWay as in [ordering.md](ordering.md): 4 layers, 1.6 mm, green, ENIG, 5 boards,
-   2 with turnkey assembly of the bottom face, the notes pasted into the order.
+   2 with turnkey assembly of both faces, the notes pasted into the order.
    **Pass:** every row of the checklist in [ordering.md](ordering.md#7-before-you-pay) is ticked.
 2. [ ] Read PCBWay's engineering questions and the parts quote. **Pass:** no substitute for U1, L1
    or Y1; every question answered.
@@ -121,7 +121,7 @@ Follow [assembly.md](assembly.md#bring-up-order) and [flashing.md](flashing.md).
    appears, the copy works, the pad restarts as a keyboard named `macropad`.
 6. [ ] Hardware test mode (hold K0 while plugging in). **Pass:** every socket closes its own key and
    no other; each LED shows red, green, blue in the named order.
-7. [ ] Solder the encoders. **Pass:** in hardware test mode `A` changes once per click, `B` between
+7. [ ] Check the encoders the board house fitted. **Pass:** in hardware test mode `A` changes once per click, `B` between
    clicks, `SW` fills on a press; in normal mode both knobs turn the right way.
 8. [ ] Solder the display. **Pass:** splash with `RESET: POWER-ON`, then the MEDIA layer.
 9. [ ] Close the printed case on the board. **Pass:** the final test in

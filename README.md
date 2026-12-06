@@ -38,10 +38,10 @@ Checked on 2026-11-14 by running the commands in the last column on this reposit
 
 | Part | State | How it was checked |
 |---|---|---|
-| Circuit | Done. 52 nets, 75 machine-placed parts, 1 left unpopulated (C13). | `make pcb-test`: netlist self-check, 37 unit tests pass |
+| Circuit | Done. 52 nets, 78 assembled parts (75 surface-mount, 3 through-hole), 1 left unpopulated (C13). | `make pcb-test`: netlist self-check, 37 unit tests pass |
 | Schematic | Done. Generated KiCad 9 sheet. ERC: 0 errors, 0 warnings. | `make pcb-place` (report in `pcb/.build/erc.rpt`) |
 | PCB layout | **Fully routed.** 827 tracks, 164 vias, 0 unrouted pads. DRC: 0 violations, 0 unconnected, 0 differences from the schematic. | `make pcb-check` |
-| Order files | Written: 11 Gerbers, 2 drill files, a BOM and a placement file each for PCBWay and JLCPCB. They agree with the board and with each other. | `make pcb-fab`, `make pcb-test` |
+| Order files | Written: 11 Gerbers, 2 drill files, a BOM and a placement file each for PCBWay and JLCPCB, for turnkey assembly of both faces. They agree with the board and with each other. | `make pcb-fab`, `make pcb-test` |
 | Case | Done. 659 part pairs per variant, 0 clashes. Every named clearance and measurement inside its limit. Printed and milled variant. | `make test` |
 | Firmware | Builds. 248 tests pass. UF2 in `firmware/dist/`. | `make test`, `make firmware` |
 | Real hardware | **None.** No board, no print, no flash. | - |
@@ -64,7 +64,7 @@ A clean DRC does not make a working board. The list of things a person still has
 | Light | 8 x SK6812 SIDE-A side-emitting RGB LEDs on the PCB edges, behind two light bars that show as a line in the gap round the case |
 | USB | One USB-C port for power, data and flashing. ESD diodes, 500 mA resettable fuse |
 | Debug | Six test pads on the bottom face: SWCLK, SWDIO, GND, 5V, 3V3, 1V1. BOOT and RESET buttons reached through the case floor |
-| PCB | 84 x 82.5 mm, 4 layers, 1.6 mm. Every machine-placed part is on the bottom face, next to the ground plane on In2 |
+| PCB | 84 x 82.5 mm, 4 layers, 1.6 mm. Every surface-mount part is on the bottom face, next to the ground plane on In2; the encoders and the display header are through-hole on the top |
 | Case | Base and top with a lap joint and a shadow gap between them, flush lens over the display, 2 light bars, 2 knobs, 2 foot strips and a centre pad that hide the screws, optional 6° tilt bar. 3D-print or CNC variant. The aluminium case is bonded to GND at one screw (H1) |
 | Size | 90.0 x 90.0 x 17.5 mm, 35.5 mm from the underside to the top of the knobs. The foot strips add 1.2 mm |
 | Firmware | Rust ([embassy](https://embassy.dev)). 4 layers, macros, tap-hold keys, per-layer knob functions, animated display, reactive lighting |
@@ -111,7 +111,7 @@ More views, the print orientation and the design notes: [cad/README.md](cad/READ
 
 ### PCB
 
-<img src="docs/images/pcb/render-top.png" alt="Bare board, top face" width="48%"> <img src="docs/images/pcb/render-bottom.png" alt="Bare board, bottom face with all machine-placed parts" width="48%">
+<img src="docs/images/pcb/render-top.png" alt="Bare board, top face" width="48%"> <img src="docs/images/pcb/render-bottom.png" alt="Bare board, bottom face with all surface-mount parts" width="48%">
 
 <img src="docs/images/pcb/assembled-angle.png" alt="Populated board, key side" width="48%"> <img src="docs/images/pcb/assembled-underside.png" alt="Populated board, underside" width="48%">
 
@@ -157,15 +157,15 @@ The plan for the first prototype, step by step with a pass test for each, is
 bring the board up, and only then pay for a milled case.
 
 1. **Read [Before you order](#before-you-order).** Decide whether you accept the open points.
-2. **Order the board.** [docs/ordering.md](docs/ordering.md): PCBWay step by step, 5 bare boards
-   with 2 assembled on the bottom face, with the files in `pcb/fab/`. JLCPCB is the alternative on
-   the same page. Buy the parts the board house does not place: [docs/parts.md](docs/parts.md).
+2. **Order the board.** [docs/ordering.md](docs/ordering.md): PCBWay step by step, 5 boards
+   with 2 assembled on both faces, with the files in `pcb/fab/`. JLCPCB is the alternative on the
+   same page. Buy the parts the board house does not fit: [docs/parts.md](docs/parts.md).
 3. **Make the case.** Print the coupons first, then the case. Mill it only after a printed case
    closes on measured parts. Orientation, settings and CNC notes are in
    [cad/README.md](cad/README.md#printing).
 4. **Assemble.** [docs/assembly.md](docs/assembly.md): bring up the bare board from a current-limited
-   supply, run the hardware test, solder the two encoders and the display, then close the case with
-   six screws.
+   supply, run the hardware test, solder the nice!view onto its header, then close the case with six
+   screws.
 5. **Flash.** [docs/flashing.md](docs/flashing.md): hold BOOT, plug in, copy
    `firmware/dist/macropad.uf2` to the `RP2350` drive. The same page lists what to check first when
    something does not work.
@@ -242,7 +242,7 @@ No check here replaces a prototype. They catch the mistakes a computer can catch
 | PCB | Schematic ERC, every severity | 0 errors, 0 warnings |
 | PCB | DRC with board-against-schematic compare | 0 violations, 0 unconnected, 0 parity issues |
 | PCB | Length limits on the USB pair, crystal and regulator nets; no via on the sensitive ones | pass (D+ 14.93 mm, D- 14.08 mm) |
-| PCB | Order files agree: Gerbers newer than the board, one drill hit per via, both BOMs = both placement files = circuit, C13 in none of them | 75 parts, 1 do-not-populate, pass |
+| PCB | Order files agree: Gerbers newer than the board, one drill hit per via, both BOMs = both placement files = circuit, C13 in none of them, PCBWay types match the pads | 78 parts (3 through-hole), 1 do-not-populate, pass |
 | PCB | Committed order files belong to the committed board: board hash, `unrouted pads 0` | pass |
 | PCB | Case ground ring at H1 on GND and bare; encoder pull-ups beside their pins; no solder paste within 0.15 mm of a via hole; the design rules reach KiCad's DRC | pass |
 | Case | Self-test: the measuring checks must catch 33 known-bad and sound shapes | 33 of 33 |

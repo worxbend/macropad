@@ -35,8 +35,8 @@ Top view, USB at the back:
 
 <img src="images/pcb/assembly-top.svg" alt="Assembly drawing, top face" width="48%"> <img src="images/pcb/assembly-bottom.svg" alt="Assembly drawing, bottom face" width="48%">
 
-- **Top face:** the two encoders and the 5-pin display header. These three are soldered by hand.
-  The switches plug into their sockets through the board.
+- **Top face:** the two encoders and the 5-pin display header, through-hole parts the board house
+  solders. You solder only the nice!view onto the header. The switches plug into their sockets through the board.
 - **Bottom face:** everything else. The MCU, USB-C port, regulator, crystal and both buttons sit
   under the display. The hot-swap sockets sit under the keys. The LEDs sit on the left and right
   edges and shine outward.
